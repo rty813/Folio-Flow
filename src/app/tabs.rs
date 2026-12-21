@@ -142,6 +142,12 @@ impl TabSessions {
         self.loaded.get(&id)
     }
 
+    pub(super) fn set_page_night_mode(&mut self, enabled: bool) {
+        for session in self.loaded.values_mut().chain(&mut self.welcome) {
+            session.set_page_night_mode(enabled);
+        }
+    }
+
     fn bind_welcome(&mut self, id: TabId) {
         if self.current.is_none() {
             let session = self.welcome.take().expect("welcome session");
@@ -230,6 +236,13 @@ pub(super) fn spawn_engine_for_tab(
 }
 
 impl TabSession {
+    fn set_page_night_mode(&mut self, enabled: bool) {
+        if self.viewer.page_night_mode() != enabled {
+            self.viewer.set_page_night_mode(enabled);
+            self.last_wanted = None;
+        }
+    }
+
     pub(super) fn fresh(
         runtime: TabRuntime,
         viewer: Viewer,
@@ -623,6 +636,7 @@ impl App {
         );
         let mut fresh_viewer = Viewer::default();
         fresh_viewer.set_wheel_zoom_default(self.hidden.wheel_behavior == WheelBehavior::Zoom);
+        fresh_viewer.set_page_night_mode(self.hidden.page_night_mode.enabled(self.palette.is_dark));
         if let Some(scale) = self.options.scale_factor {
             fresh_viewer.set_scale_factor(scale);
         }
@@ -773,9 +787,10 @@ impl App {
     pub(crate) fn import_loaded_tab(
         &mut self,
         slot: TabSlot,
-        session: TabSession,
+        mut session: TabSession,
         select: bool,
     ) -> Task<Message> {
+        session.set_page_night_mode(self.hidden.page_night_mode.enabled(self.palette.is_dark));
         let mut slot = slot;
         // A tear-off collapses the source chip to width 0. The destination
         // must show that chip again; a zero weight is filtered out of the bar.
