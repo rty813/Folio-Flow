@@ -109,6 +109,12 @@ impl App {
             cancel.store(true, std::sync::atomic::Ordering::Release);
             return;
         }
+        if let Some(merge) = self.dialog.as_ref().and_then(|d| d.merge.as_ref())
+            && let Some(cancel) = &merge.cancel
+        {
+            cancel.store(true, std::sync::atomic::Ordering::Release);
+            return;
+        }
         if self
             .dialog
             .as_ref()
@@ -116,6 +122,7 @@ impl App {
         {
             self.jobs.leave_action = None;
             self.jobs.leave_after_save = false;
+            self.jobs.discarded_on_close.clear();
         }
         self.jobs.next_dialog_serial();
         self.dialog_motion
@@ -243,15 +250,11 @@ impl App {
     }
 
     pub(super) fn dialog_confirm(&mut self) -> Task<Message> {
-        if self.dialog.as_ref().is_some_and(|d| {
-            matches!(
-                d.kind,
-                dialog::Kind::Settings
-                    | dialog::Kind::About
-                    | dialog::Kind::HiddenOptions
-                    | dialog::Kind::Leave
-            )
-        }) {
+        if self
+            .dialog
+            .as_ref()
+            .is_none_or(|d| !matches!(d.kind, dialog::Kind::Export | dialog::Kind::Compress))
+        {
             return Task::none();
         }
         let Some(doc) = self.document().cloned() else {
@@ -293,7 +296,7 @@ impl App {
         let tab = self.active_tab_id;
         let lang = self.language;
         let stem = doc
-            .path
+            .suggested_path()
             .file_stem()
             .unwrap_or_default()
             .to_string_lossy()

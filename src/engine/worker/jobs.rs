@@ -186,7 +186,7 @@ impl<'p> Session<'_, 'p> {
                             doc.save_to_bytes().map_err(|e| e.to_string())
                         })
                         .map(print::Source::Bytes)
-                } else if self.modified || annotations.is_some() {
+                } else if self.modified || annotations.is_some() || self.info.untitled() {
                     self.document
                         .save_to_bytes()
                         .map_err(|e| e.to_string())
@@ -507,7 +507,7 @@ impl<'p> Session<'_, 'p> {
                     let size = self.info.pages[page as usize];
                     let stem = self
                         .info
-                        .path
+                        .suggested_path()
                         .file_stem()
                         .unwrap_or_default()
                         .to_string_lossy();

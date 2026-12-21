@@ -180,6 +180,7 @@ impl App {
             sidebar.width = width;
 
             let position = if remember
+                && !doc.untitled()
                 && !crate::formats::is_image(&doc.path)
                 && options.page.is_none()
                 && options.zoom.is_none()
@@ -446,6 +447,7 @@ impl App {
     }
 
     pub(super) fn request_leave(&mut self, action: LeaveAction) -> Task<Message> {
+        self.jobs.discarded_on_close.clear();
         if self.document_busy() || self.tab.opening.is_some() {
             self.notify(
                 self.language.pick(
@@ -610,7 +612,9 @@ impl App {
         {
             return true;
         }
-        false
+        self.dialog
+            .as_ref()
+            .is_some_and(|dialog| dialog.merge.as_ref().is_some_and(|s| s.cancel.is_some()))
     }
 
     /// Whether switching away from or closing the active tab must wait for an

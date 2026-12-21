@@ -57,6 +57,7 @@ Screenshots show the running application. Sample document content and trademarks
 - **Export, compression, save & print:**
   - **Export:** Markdown (headings, paragraphs, lists, emphasis, code, and ruled tables with header/footer filtering), JPG, and PNG (72 DPI = 1×, 1×–3× options with live pixel dimensions), reflecting current edits.
   - **Compression:** Lossless rewrite or rasterized image-only PDFs (72/144/216 DPI and JPEG quality with sampled size estimation, saved as a copy).
+  - **Merge Documents.** Use the Open dialog to select several PDFs at once. Choose **File → Merge Documents…**, check the tabs to include, and arrange their order. The result opens in a new unsaved tab with the current page edits and editable Folio annotations. Save it when ready or discard it on close. The source tabs stay open.
   - **Save.** Atomic save, Save As and unsaved-change protection across tabs.
   - **Windows printing.** Preview individual paper sides and choose Size, Poster, Multiple (N-up) or Booklet. Adjust page range and order, paper, orientation, duplex, collation, grayscale, ink saving, markups and bitmap resolution. Save the layout as a PDF without a virtual printer, or export a separate comment summary.
   - **Print presets.** Name reusable settings and optionally make one the default. Each document keeps its own page and booklet sheet ranges. The Windows system dialog remains a separate print path.

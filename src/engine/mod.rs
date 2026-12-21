@@ -23,6 +23,7 @@ use std::sync::{Arc, Condvar, Mutex};
 pub use text::{Anchor, Granularity, Link, PageText, Rect, Target};
 #[cfg(windows)]
 pub(crate) use worker::impose;
+pub(crate) use worker::merge;
 
 #[cfg(test)]
 pub(crate) fn shared_pdfium() -> &'static pdfium_render::prelude::Pdfium {
@@ -293,6 +294,7 @@ pub(crate) struct Open {
     pub request: u64,
     pub path: PathBuf,
     pub plan: Option<Plan>,
+    pub merged: Option<(String, merge::Merged)>,
 }
 
 #[derive(Debug, Clone, Copy)]
@@ -593,6 +595,19 @@ impl Engine {
     /// loads successfully. With a `plan`, rendering starts before
     /// [`Event::Opened`] is answered.
     pub fn open(&self, path: PathBuf, plan: Option<Plan>) -> u64 {
+        self.open_source(path, plan, None)
+    }
+
+    pub(crate) fn open_merged(&self, title: String, merged: merge::Merged, plan: Plan) -> u64 {
+        self.open_source(PathBuf::new(), Some(plan), Some((title, merged)))
+    }
+
+    fn open_source(
+        &self,
+        path: PathBuf,
+        plan: Option<Plan>,
+        merged: Option<(String, merge::Merged)>,
+    ) -> u64 {
         let request = next_request_id();
         self.with_queue(|queue| {
             queue.close = false;
@@ -600,6 +615,7 @@ impl Engine {
                 request,
                 path,
                 plan,
+                merged,
             });
         });
         request
